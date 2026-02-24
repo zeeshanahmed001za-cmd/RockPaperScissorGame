@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock‑Paper‑Scissors</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #5db7ef 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background-color: #333;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .buttons-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        #rockBtn,
+        #paperBtn,
+        #scissorsBtn {
+            background: #2a4471;
+            color: white;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        #resetBtn {
+            background: #2a4471;
+            color: white;
+            display: block;
+            margin: 30px auto 0;
+            width: 100%;
+        }
+
+        .info-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+
+        p {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+
+        #movesElement {
+            color: #5291ff;
+            font-weight: 600;
+            font-size: 1.15em;
+        }
+
+        #resultElement {
+            color: #5291ff;
+            font-weight: 700;
+            font-size: 1.3em;
+        }
+
+        #scoreElement {
+            padding: 15px;
+            border-radius: 10px;
+            color: #333;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Rock Paper Scissors Game</h1>
+        <div class="buttons-group">
+            <button id="rockBtn">Rock</button>
+            <button id="paperBtn">Paper</button>
+            <button id="scissorsBtn">Scissors</button>
+        </div>
+        <div class="info-section">
+            <p id="movesElement"></p>
+            <p id="resultElement"></p>
+            <p id="scoreElement"></p>
+        </div>
+        <button id="resetBtn">Reset Game</button>
+    </div>
+
+    <script>
+        const rockBtn = document.getElementById('rockBtn');
+        const paperBtn = document.getElementById('paperBtn');
+        const scissorsBtn = document.getElementById('scissorsBtn');
+        const movesElement = document.getElementById('movesElement');
+        const resultElement = document.getElementById('resultElement');
+        const scoreElement = document.getElementById('scoreElement');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let playerMove = '';
+        let computerMove = '';
+        let playerScore = 0;
+        let computerScore = 0;
+
+        // Load scores from local storage
+        function loadScores() {
+            const savedPlayerScore = localStorage.getItem('playerScore');
+            const savedComputerScore = localStorage.getItem('computerScore');
+
+            if (savedPlayerScore !== null) playerScore = parseInt(savedPlayerScore);
+            if (savedComputerScore !== null) computerScore = parseInt(savedComputerScore);
+        }
+
+        // Save scores to local storage
+        function saveScores() {
+            localStorage.setItem('playerScore', playerScore);
+            localStorage.setItem('computerScore', computerScore);
+        }
+
+        // Update score display
+        function updateScore() {
+            scoreElement.textContent =
+                `Your Score: ${playerScore} | Computer Score: ${computerScore}`;
+            saveScores();
+        }
+
+        // Main game logic
+        function playGame() {
+            const moves = ['rock', 'paper', 'scissors'];
+            computerMove = moves[Math.floor(Math.random() * moves.length)];
+            movesElement.textContent =
+                `Your Move: ${playerMove} | Computer Move: ${computerMove}`;
+
+            if (playerMove === computerMove) {
+                resultElement.textContent = 'Tie';
+            } else if (
+                (playerMove === 'paper' && computerMove === 'rock') ||
+                (playerMove === 'scissors' && computerMove === 'paper') ||
+                (playerMove === 'rock' && computerMove === 'scissors')
+            ) {
+                resultElement.textContent = 'You win!';
+                playerScore++;
+            } else {
+                resultElement.textContent = 'Computer wins!';
+                computerScore++;
+            }
+            updateScore();
+        }
+
+        // Event listeners for buttons
+        rockBtn.addEventListener('click', () => {
+            playerMove = 'rock';
+            playGame();
+        });
+        paperBtn.addEventListener('click', () => {
+            playerMove = 'paper';
+            playGame();
+        });
+        scissorsBtn.addEventListener('click', () => {
+            playerMove = 'scissors';
+            playGame();
+        });
+
+        // Reset game
+        resetBtn.addEventListener('click', () => {
+            playerScore = 0;
+            computerScore = 0;
+            playerMove = '';
+            computerMove = '';
+            movesElement.textContent = '';
+            resultElement.textContent = '';
+            localStorage.removeItem('playerScore');
+            localStorage.removeItem('computerScore');
+            updateScore();
+        });
+
+        // Load scores on page load
+        loadScores();
+        updateScore();
+    </script>
+</body>
+
+</html>
